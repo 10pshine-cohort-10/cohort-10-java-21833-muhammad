@@ -5,8 +5,11 @@ import {
     Download,
     Mail,
     Phone,
-    MoreHorizontal,
+    Trash2,
+    Pencil,
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { deleteContact } from '../services/contactService'
 
 interface Contact {
     id: number
@@ -24,13 +27,35 @@ interface RecentContactsProps {
     search: string
     setSearch: (value: string) => void
     filteredContacts: Contact[]
+    totalContacts: number
+    onContactDeleted: () => void
 }
 
 function RecentContacts({
     search,
     setSearch,
     filteredContacts,
+    totalContacts,
+    onContactDeleted,
 }: RecentContactsProps) {
+    const navigate = useNavigate()
+    const handleDelete = async (id: number) => {
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this contact?'
+        )
+
+        if (!confirmed) return
+
+        try {
+            await deleteContact(id)
+            alert('Contact deleted successfully!')
+            onContactDeleted()
+        } catch (error) {
+            console.error('Failed to delete contact:', error)
+            alert('Unable to delete contact. Please try again.')
+        }
+    }
+
     return (
         <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
             <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 md:flex-row md:items-center md:p-6">
@@ -38,7 +63,7 @@ function RecentContacts({
                     <div className="flex items-center gap-2">
                         <h3 className="font-bold text-slate-900">Recent contacts</h3>
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                            2,450 total
+                            {totalContacts.toLocaleString()} total
                         </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-400">
@@ -72,7 +97,7 @@ function RecentContacts({
                     <thead className="bg-slate-50/80">
                         <tr className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             <th className="px-6 py-3.5">Contact</th>
-                            <th className="px-5 py-3.5">Company</th>
+                            <th className="px-5 py-3.5">Job Title</th>
                             <th className="px-5 py-3.5">Phone</th>
                             <th className="px-5 py-3.5">Status</th>
                             <th className="px-5 py-3.5">Date added</th>
@@ -116,8 +141,8 @@ function RecentContacts({
 
                                 <td className="px-5 py-4">
                                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${contact.status === 'Active'
-                                            ? 'bg-emerald-50 text-emerald-700'
-                                            : 'bg-slate-100 text-slate-500'
+                                        ? 'bg-emerald-50 text-emerald-700'
+                                        : 'bg-slate-100 text-slate-500'
                                         }`}>
                                         {contact.status}
                                     </span>
@@ -128,9 +153,23 @@ function RecentContacts({
                                 </td>
 
                                 <td className="px-5 py-4">
-                                    <button className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
-                                        <MoreHorizontal size={18} />
-                                    </button>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            onClick={() => navigate(`/contacts/edit/${contact.id}`)}
+                                            title="Edit contact"
+                                            className="rounded-lg p-2 text-blue-500 hover:bg-blue-50"
+                                        >
+                                            <Pencil size={18} />
+                                        </button>
+
+                                        <button
+                                            onClick={() => handleDelete(contact.id)}
+                                            title="Delete contact"
+                                            className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                                        >
+                                            <Trash2 size={18} />
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -138,7 +177,7 @@ function RecentContacts({
                         {filteredContacts.length === 0 && (
                             <tr>
                                 <td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-400">
-                                    No contacts match your search.
+                                    No contacts found. Add your first contact to get started.
                                 </td>
                             </tr>
                         )}
@@ -150,7 +189,7 @@ function RecentContacts({
                 <p className="text-xs text-slate-400">
                     Showing <span className="font-semibold text-slate-700">
                         {filteredContacts.length}
-                    </span> sample contacts
+                    </span> contacts
                 </p>
 
                 <div className="flex items-center gap-2">

@@ -10,23 +10,20 @@ import {
     MoreHorizontal,
     X,
 } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 
 interface SidebarProps {
-    activeNav: string
-    setActiveNav: (value: string) => void
     mobileMenu: boolean
     setMobileMenu: (value: boolean) => void
 }
 
 const navigation = [
-    { label: 'Overview', icon: LayoutDashboard },
-    { label: 'Contacts', icon: Users },
-    { label: 'Add Contact', icon: UserPlus },
+    { label: 'Overview', icon: LayoutDashboard, path: '/' },
+    { label: 'Contacts', icon: Users, path: '/contacts' },
+    { label: 'Add Contact', icon: UserPlus, path: '/contacts/new' },
 ]
 
 function Sidebar({
-    activeNav,
-    setActiveNav,
     mobileMenu,
     setMobileMenu,
 }: SidebarProps) {
@@ -62,17 +59,18 @@ function Sidebar({
                 </p>
 
                 <nav className="space-y-1">
-                    {navigation.map(({ label, icon: Icon }) => (
-                        <button
+                    {navigation.map(({ label, icon: Icon, path }) => (
+                        <NavLink
                             key={label}
-                            onClick={() => {
-                                setActiveNav(label)
-                                setMobileMenu(false)
-                            }}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${activeNav === label
+                            to={path}
+                            end
+                            onClick={() => setMobileMenu(false)}
+                            className={({ isActive }) =>
+                                `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${isActive
                                     ? 'bg-blue-50 text-blue-700'
                                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                                }`}
+                                }`
+                            }
                         >
                             <Icon size={19} />
                             {label}
@@ -82,7 +80,7 @@ function Sidebar({
                                     128
                                 </span>
                             )}
-                        </button>
+                        </NavLink>
                     ))}
                 </nav>
             </div>

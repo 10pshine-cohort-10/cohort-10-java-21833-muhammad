@@ -5,10 +5,12 @@ import {
     Menu,
     Sun,
     Moon,
+    LogOut,
 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { logoutUser } from '../services/authService'
 
 interface HeaderProps {
-    activeNav: string
     search: string
     setSearch: (value: string) => void
     setMobileMenu: (value: boolean) => void
@@ -17,13 +19,27 @@ interface HeaderProps {
 }
 
 function Header({
-    activeNav,
     search,
     setSearch,
     setMobileMenu,
     isDarkMode,
     setIsDarkMode,
 }: HeaderProps) {
+    const location = useLocation()
+    const navigate = useNavigate()
+
+    const handleLogout = () => {
+        logoutUser()
+        navigate('/login')
+        window.location.reload()
+    }
+
+    const activeNav =
+        location.pathname === '/contacts'
+            ? 'Contacts'
+            : location.pathname === '/contacts/new'
+                ? 'Add Contact'
+                : 'Overview'
     return (
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur-xl md:px-9">
             <div className="flex items-center gap-3">
@@ -80,6 +96,14 @@ function Header({
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 md:hidden">
                     UA
                 </div>
+                <button
+                    onClick={handleLogout}
+                    title="Logout"
+                    className="flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                >
+                    <LogOut size={17} />
+                    <span className="hidden sm:inline">Logout</span>
+                </button>
             </div>
         </header>
     )
